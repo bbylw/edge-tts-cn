@@ -1,78 +1,56 @@
 # edge-tts
 
-> 本文档汉化自 [https://github.com/rany2/edge-tts](https://github.com/rany2/edge-tts)
+> 基于 [rany2/edge-tts](https://github.com/rany2/edge-tts) 翻译
 
-`edge-tts` 是一个 Python 模块，允许你在 Python 代码或通过提供的 `edge-tts` / `edge-playback` 命令行工具中使用 Microsoft Edge 的在线文本转语音服务。无需安装 Microsoft Edge、Windows 或 API 密钥。
+`edge-tts` 让你可以在 Python 中，或通过 `edge-tts` 与 `edge-playback` 命令行工具，使用 Microsoft Edge 的在线文本转语音服务。
 
 ## 安装
 
-使用以下命令安装：
+    $ uv add edge-tts          # 或：pip install edge-tts
 
-    $ pip install edge-tts
+如果只需要使用命令行工具，可以将其安装为工具，或直接运行而无需安装：
 
-如果你只需要使用 `edge-tts` 和 `edge-playback` 命令行工具，建议使用 `pipx`：
+    $ uv tool install edge-tts
+    $ uvx edge-tts --text "Hello, world!" --write-media hello.mp3
 
-    $ pipx install edge-tts
-
-## 用法
-
-### 基本用法
-
-使用 `edge-tts` 命令，只需运行以下命令：
+## 命令行
 
     $ edge-tts --text "Hello, world!" --write-media hello.mp3 --write-subtitles hello.srt
 
-如果你想立即播放语音并显示字幕，可以使用 `edge-playback` 命令：
+如需立即播放语音，可使用 `edge-playback`，它接受相同的选项，但 `--write-media`、`--write-subtitles` 和 `--list-voices` 除外。除 Windows 外，它需要安装 [mpv](https://mpv.io/)。
 
     $ edge-playback --text "Hello, world!"
 
-注意：除 Windows 系统外，`edge-playback` 需要安装 [`mpv` 命令行播放器](https://mpv.io/)。
+使用 `--list-voices` 列出可用语音，使用 `--voice` 选择语音：
 
-所有 `edge-tts` 的命令选项都可以用于 `edge-playback`，但 `--write-media`、`--write-subtitles` 和 `--list-voices` 选项除外。
+    $ edge-tts --voice ar-EG-SalmaNeural --text "مرحبا كيف حالك؟" --write-media hello.mp3
 
-### 更改语音
+使用 `--rate`、`--volume` 和 `--pitch` 调整语音。负值请用 `=` 写出，以免被当作选项：
 
-你可以使用 `--voice` 选项来更改文本转语音服务所使用的语音。`--list-voices` 选项可以列出所有可用的语音。
+    $ edge-tts --rate=-50% --pitch=-5Hz --text "Hello, world!" --write-media hello.mp3
 
-    $ edge-tts --list-voices
-    Name                               Gender    ContentCategories      VoicePersonalities
-    ---------------------------------  --------  ---------------------  --------------------------------------
-    af-ZA-AdriNeural                   Female    General                Friendly, Positive
-    af-ZA-WillemNeural                 Male      General                Friendly, Positive
-    am-ET-AmehaNeural                  Male      General                Friendly, Positive
-    am-ET-MekdesNeural                 Female    General                Friendly, Positive
-    ar-AE-FatimaNeural                 Female    General                Friendly, Positive
-    ar-AE-HamdanNeural                 Male      General                Friendly, Positive
-    ar-BH-AliNeural                    Male      General                Friendly, Positive
-    ar-BH-LailaNeural                  Female    General                Friendly, Positive
-    ar-DZ-AminaNeural                  Female    General                Friendly, Positive
-    ar-DZ-IsmaelNeural                 Male      General                Friendly, Positive
-    ar-EG-SalmaNeural                  Female    General                Friendly, Positive
-    ...
+运行 `edge-tts --help` 查看所有选项。自定义 SSML 不受支持，因为该服务只接受 Microsoft Edge 自身生成的 SSML。
 
-    $ edge-tts --voice ar-EG-SalmaNeural --text "مرحبا كيف حالك؟" --write-media hello_in_arabic.mp3 --write-subtitles hello_in_arabic.srt
+## Python
 
-### 自定义 SSML
+```python
+import edge_tts
 
-自定义 SSML 支持已被移除，因为 Microsoft 会阻止使用任何非 Microsoft Edge 自身生成的 SSML。这意味着所有需要自定义 SSML 的场景都无法支持，因为该服务仅允许一个 `<voice>` 标签内包含一个 `<prosody>` 标签。`<prosody>` 标签中可用的自定义选项已全部在本库或命令行中提供。
+edge_tts.Communicate("Hello, world!", "en-GB-SoniaNeural").save_sync("hello.mp3")
+```
 
-### 调整语速、音量和音高
+异步用法、流式输出、字幕和语音选择见 [`examples/`](https://github.com/rany2/edge-tts/tree/main/examples)。
 
-你可以使用 `--rate`、`--volume` 和 `--pitch` 选项来调整生成语音的语速、音量和音高。使用负值时，需要写成 `--[选项]=-50%` 而非 `--[选项] -50%`，以避免该值被误认为命令行选项。
+## 故障排查
 
-    $ edge-tts --rate=-50% --text "Hello, world!" --write-media hello_with_rate_lowered.mp3 --write-subtitles hello_with_rate_lowered.srt
-    $ edge-tts --volume=-50% --text "Hello, world!" --write-media hello_with_volume_lowered.mp3 --write-subtitles hello_with_volume_lowered.srt
-    $ edge-tts --pitch=-50Hz --text "Hello, world!" --write-media hello_with_pitch_lowered.mp3 --write-subtitles hello_with_pitch_lowered.srt
+常见错误（例如 `NoAudioReceived`）及处理方法见 [`TROUBLESHOOTING.md`](https://github.com/rany2/edge-tts/blob/main/TROUBLESHOOTING.md)。
 
-## Python 模块
+## 开发
 
-你可以直接在 Python 代码中使用 `edge-tts` 模块。项目自带的示例包括：
+```bash
+uv sync                            # 根据 uv.lock 创建环境
+uv run pre-commit install          # 每次提交时执行 lint、格式化与类型检查
+uv run pytest
+```
 
-* [示例代码](https://github.com/rany2/edge-tts/tree/main/examples)
-* [工具模块](https://github.com/rany2/edge-tts/blob/main/src/edge_tts/util.py)
-
-其他使用了 `edge-tts` 模块的项目包括：
-
-* [hass-edge-tts](https://github.com/hasscc/hass-edge-tts/blob/main/custom_components/edge_tts/tts.py)
-* [Podcastfy](https://github.com/souzatharsis/podcastfy/blob/main/podcastfy/tts/providers/edge.py)
-* [tts-samples](https://github.com/yaph/tts-samples/blob/main/bin/create_sound_samples.py) - 一组 [mp3 语音样本](https://github.com/yaph/tts-samples/tree/main/mp3)合集，方便你为项目挑选合适的语音。
+创建 GitHub release 时，版本会自动发布到 PyPI。
